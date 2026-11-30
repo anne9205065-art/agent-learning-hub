@@ -9,30 +9,39 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Noto Sans TC",sans-serif}
 header{padding:18px max(20px,calc((100% - 1120px)/2));background:var(--navy);color:white}
-header strong{font-size:19px} header span{display:block;color:#d3e4ef;font-size:13px}
+header strong{font-size:19px}header span{display:block;color:#d3e4ef;font-size:13px}
 main{max-width:1120px;margin:auto;padding:34px 20px 60px}
 .hero{padding:30px;border-radius:22px;background:linear-gradient(120deg,#e5f2f6,#fff8e8);margin-bottom:24px}
 .hero small{color:var(--teal);font-weight:800}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.2;margin:8px 0}
-.hero p{max-width:720px;color:#536b7e;margin:0}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.hero p{max-width:760px;color:#536b7e;margin:0}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:18px 0}
 button,input{font:inherit}
-button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:10px 16px;cursor:pointer}
+button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:10px 15px;cursor:pointer}
 button.active{background:var(--blue);border-color:var(--blue);color:white}
 input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:white}
 #status{font-size:14px;color:var(--muted);margin:12px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.card{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 8px 24px #1a38520b}
-.card h2{font-size:21px;line-height:1.35;margin:8px 0}
+.card,.course{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 8px 24px #1a38520b}
+.card h2,.course h2{font-size:21px;line-height:1.35;margin:8px 0}
 .badges{display:flex;gap:8px;flex-wrap:wrap}
 .badge{font-size:12px;border-radius:999px;padding:4px 10px;background:#e9f5f2;color:#28776c}
 .badge.gold{background:#fff4dc;color:#80611e}
-.card p{margin:8px 0;color:#526a7f}
-.card h3{font-size:14px;margin:16px 0 4px;color:var(--blue)}
+.card p,.course p{margin:8px 0;color:#526a7f}
+.card h3,.course h3{font-size:14px;margin:16px 0 4px;color:var(--blue)}
 .prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;border-radius:10px;padding:12px;font-size:14px;color:#344e63}
-.card a{color:#286b9a;overflow-wrap:anywhere}
+.card a,.course a{color:#286b9a;overflow-wrap:anywhere}
+.course{margin:16px 0}
+.course-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.video-list{display:grid;gap:10px;margin-top:14px}
+.video{display:grid;grid-template-columns:50px 1fr auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}
+.video-num{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#e8f2f7;color:var(--blue);font-weight:800}
+.video h3{margin:0;color:var(--ink);font-size:15px}
+.video p{margin:2px 0 0;font-size:13px}
+.video a{white-space:nowrap;text-decoration:none;border:1px solid var(--line);padding:7px 11px;border-radius:9px;background:white}
+.notice{background:#eef6fa;border-left:4px solid var(--teal);padding:12px 15px;border-radius:8px;margin:12px 0;color:#405b70}
 footer{text-align:center;color:#7b8b99;font-size:13px;padding:24px}
-@media(max-width:600px){main{padding:20px 14px 42px}.hero{padding:22px}.grid{grid-template-columns:1fr}}
+@media(max-width:600px){main{padding:20px 14px 42px}.hero{padding:22px}.grid{grid-template-columns:1fr}.video{grid-template-columns:40px 1fr}.video a{grid-column:2;justify-self:start}.video-num{width:34px;height:34px}}
 </style>
 </head>
 <body>
@@ -40,102 +49,77 @@ footer{text-align:center;color:#7b8b99;font-size:13px;padding:24px}
 <main>
   <section class="hero">
     <small>中階班共學教室</small>
-    <h1>把 Agent 知識，變成實作能力</h1>
-    <p>查看課程目標、老師示範流程、學員練習和可複製指令。新增教材時，請在 Google 試算表加入資料並完成確認。</p>
+    <h1 id="pageTitle">把 Agent 知識，變成實作能力</h1>
+    <p id="pageIntro">先建立 Agent 共通觀念，再進入 Codex、Antigravity、Claude Code、OpenCode 與 n8n 的專屬學習路線。每個分頁依序整理影片、操作練習與課程資料。</p>
   </section>
+  <nav class="controls" id="nav" aria-label="Agent 課程分頁"></nav>
   <div class="controls">
-    <button id="lessonsBtn" class="active" onclick="setTab('lessons')">課程流程</button>
-    <button id="agentsBtn" onclick="setTab('agents')">Agent 介紹</button>
-    <input id="search" placeholder="搜尋課程或 Agent" oninput="render()">
-    <button onclick="loadData()">重新整理</button>
+    <input id="search" placeholder="搜尋課程或影片" oninput="render()">
+    <button onclick="loadData()">重新整理資料</button>
   </div>
   <div id="status">正在讀取教材資料……</div>
-  <section id="cards" class="grid"></section>
+  <section id="cards"></section>
 </main>
-<footer>資料來源：Agent 共學教材資料庫</footer>
-
+<footer>資料來源：Agent 共學教材資料庫｜影片由原創作者與官方頻道提供</footer>
 <script>
 const urls={
   agents:"https://docs.google.com/spreadsheets/d/e/2PACX-1vSLUQAbWVzIvDkUYzOe35aa99zyj9TqxbLnapbgsEwLQM3s1yVN3gzh9QFro7f2LoAERw5xZ1yuYcvu/pub?gid=0&single=true&output=csv",
   lessons:"https://docs.google.com/spreadsheets/d/e/2PACX-1vSLUQAbWVzIvDkUYzOe35aa99zyj9TqxbLnapbgsEwLQM3s1yVN3gzh9QFro7f2LoAERw5xZ1yuYcvu/pub?gid=1719610295&single=true&output=csv"
 };
-let current="lessons", data={agents:[],lessons:[]}, shown=[];
-
-function parseCSV(text){
-  const rows=[];let row=[],field="",quoted=false;
-  text=text.replace(/^\uFEFF/,"");
-  for(let i=0;i<text.length;i++){
-    const c=text[i],next=text[i+1];
-    if(quoted){
-      if(c==='"'&&next==='"'){field+='"';i++}
-      else if(c==='"') quoted=false;
-      else field+=c;
-    }else if(c==='"'&&field==="") quoted=true;
-    else if(c===","){row.push(field);field=""}
-    else if(c==="\n"){row.push(field);rows.push(row);row=[];field=""}
-    else if(c!=="\r") field+=c;
-  }
-  if(field!==""||row.length){row.push(field);rows.push(row)}
-  const headers=(rows.shift()||[]).map(x=>x.trim());
-  return rows.filter(r=>r.some(x=>x.trim())).map(r=>{
-    const item={};headers.forEach((h,i)=>item[h]=(r[i]||"").trim());return item;
-  });
-}
-function esc(value){
-  return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-async function loadData(){
-  document.querySelector("#status").textContent="正在讀取教材資料……";
-  try{
-    const [a,l]=await Promise.all([
-      fetch(urls.agents+"&refresh="+Date.now()).then(r=>{if(!r.ok)throw Error();return r.text()}),
-      fetch(urls.lessons+"&refresh="+Date.now()).then(r=>{if(!r.ok)throw Error();return r.text()})
-    ]);
-    data.agents=parseCSV(a);data.lessons=parseCSV(l);render();
-  }catch(e){
-    document.querySelector("#status").textContent="讀取失敗：請確認兩份試算表已發布為 CSV，再重新整理。";
-  }
-}
-function setTab(tab){
-  current=tab;
-  document.querySelector("#lessonsBtn").classList.toggle("active",tab==="lessons");
-  document.querySelector("#agentsBtn").classList.toggle("active",tab==="agents");
-  render();
-}
-function render(){
-  const titleKey=current==="agents"?"Agent名稱":"課程名稱";
-  const rows=(data[current]||[]).filter(r=>r["發布狀態"]==="發布");
-  const q=document.querySelector("#search").value.trim().toLowerCase();
-  shown=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
-  const box=document.querySelector("#cards");
-  document.querySelector("#status").textContent=
-    `${current==="agents"?"Agent 介紹":"課程流程"}：${shown.length} 筆已發布資料`;
-  if(!shown.length){
-    box.innerHTML='<div class="card">目前沒有已發布的資料。確認內容後，請在試算表「發布狀態」欄填入「發布」，再按重新整理。</div>';
-    return;
-  }
-  box.innerHTML=shown.map((r,i)=>{
-    const isAgent=current==="agents";
-    const fields=isAgent
-      ? [["它能做什麼","它能做什麼"],["適合情境","適合情境"],["課堂示範流程","課堂示範流程"],["學員練習","學員練習"]]
-      : [["學習目標","學習目標"],["課前準備","課前準備"],["老師示範流程","老師示範流程"],["學員練習","學員練習"],["完成檢核","完成檢核"]];
-    const details=fields.map(([label,key])=>r[key]?`<h3>${label}</h3><p>${esc(r[key])}</p>`:"").join("");
-    const prompt=r["範例指令"]||"";
-    let link="";
-    try{const u=new URL(r["官方連結"]);if(["https:","http:"].includes(u.protocol))link=`<p><a href="${esc(u.href)}" target="_blank" rel="noopener">查看官方連結</a></p>`}catch(e){}
-    return `<article class="card">
-      <div class="badges"><span class="badge">${esc(r["分類"]||r["相關Agent"]||"共學教材")}</span><span class="badge gold">${esc(r["查核日期"]||"")}</span></div>
-      <h2>${esc(r[titleKey]||"未命名")}</h2>${details}
-      ${prompt?`<h3>範例指令</h3><div class="prompt">${esc(prompt)}</div><button onclick="copyPrompt(${i})">複製指令</button>`:""}
-      ${link}
-    </article>`;
-  }).join("");
-}
-function copyPrompt(i){
-  const text=shown[i]?.["範例指令"]||"";
-  navigator.clipboard.writeText(text).then(()=>alert("指令已複製")).catch(()=>alert("複製失敗，請手動選取指令"));
-}
-loadData();
+const foundations=[
+ ["EP01","用 Agent 來學習 Agent","https://www.youtube.com/watch?v=3s2Q1nViZ1w"],
+ ["EP02","核心觀念與初始化設定","https://www.youtube.com/watch?v=8nwjYouFJoE"],
+ ["EP03","Agent 的手腳：讀檔、寫程式、上網、做成品","https://www.youtube.com/watch?v=b8YgyYGjJEU"],
+ ["EP04","連接外部工具：MCP 與連接器","https://www.youtube.com/watch?v=-kIzGOf0bZA"],
+ ["EP05","Skills、全域設定與專案設定","https://www.youtube.com/watch?v=b4gIauc_hxo"],
+ ["EP06","跨 Agent、跨電腦協作同一個專案","https://www.youtube.com/watch?v=mnFdJaAmeUM"],
+ ["EP07","需求探索四象限法","https://www.youtube.com/watch?v=GnMiKXLeGzc"]
+];
+const pages=[
+ {id:"foundation",label:"Agent 基礎",title:"Agent 共通基礎課",intro:"先理解 Agent 如何接收任務、使用工具、保存專案脈絡，再開始學各種 Agent。",courses:[
+  {title:"三師爸｜AI Agent 七集系列",creator:"三師爸",level:"入門到進階",summary:"建議依 EP01 至 EP07 順序觀看；建立共通觀念後，再選擇下方工具分頁。",videos:foundations.map(x=>({title:x[1],url:x[2],note:"共通基礎｜"+x[0]}))}
+ ]},
+ {id:"codex",label:"Codex",title:"Codex 學習分頁",intro:"從官方示範與中文入門開始，練習把需求交給 Codex，完成檔案、簡報或網站等成果。",courses:[
+  {title:"OpenAI 官方｜Codex Tutorials",creator:"OpenAI",level:"官方影片播放清單",summary:"先依官方播放清單順序觀看，再用下方中文入門影片練習。",videos:[{title:"Codex Tutorials 官方播放清單",url:"https://www.youtube.com/playlist?list=PLOXw6I10VTv-ZkTjAFQx8P3i4QurANKyG",note:"完整播放清單｜英文為主"}]},
+  {title:"中文入門｜非技術人員的 Codex 新手指南",creator:"中文教學創作者",level:"入門實作",summary:"適合第一次接觸 Codex 的學員，先認識它能協助處理的工作，再挑一個小任務練習。",videos:[{title:"Codex 新手教學，非技術人員也能上手",url:"https://www.youtube.com/watch?v=xFPiU5sit7g",note:"中文｜入門"}]}
+ ]},
+ {id:"antigravity",label:"Antigravity",title:"Google Antigravity 學習分頁",intro:"先看一支完整操作教學，再用試算表串接示範理解如何把 Agent 放進實際專案。",courses:[
+  {title:"三師爸｜Google Antigravity 完整教學",creator:"三師爸",level:"完整單支教學",summary:"涵蓋環境、專案與實作流程；建議跟著影片建立一個自己的小專案。",videos:[{title:"Google AI Agent 復活了：Antigravity 一支影片就學會",url:"https://www.youtube.com/watch?v=eo_eZUtGLeg",note:"中文｜完整操作"}]},
+  {title:"三師爸｜試算表串接實作",creator:"三師爸",level:"專題實作",summary:"看完入門後再練習連接試算表，觀察 Agent 如何讀取及使用資料。",videos:[{title:"Antigravity 串接試算表免貼程式碼",url:"https://www.youtube.com/watch?v=-oBHrpEsJs8",note:"中文｜實作"}]}
+ ]},
+ {id:"claude",label:"Claude Code",title:"Claude Code 學習分頁",intro:"先了解 Claude Code 的工具生態，再練習專案工作流程；較完整的長系列放在延伸課程。",courses:[
+  {title:"三師爸｜Claude 入門與專案流程",creator:"三師爸",level:"主題教學",summary:"建議先看入門，再看專案操作流程。",videos:[
+   {title:"Claude 全生態入門",url:"https://www.youtube.com/watch?v=luRFvHW0SF8",note:"中文｜先看"},
+   {title:"Claude Code 專案工作流程",url:"https://www.youtube.com/watch?v=-wb0QKHcyds",note:"中文｜接續實作"}
+  ]},
+  {title:"Herbert AI｜Claude Code 教學播放清單",creator:"Herbert AI 開發筆記",level:"長系列延伸",summary:"已整理多部從 Agent 概念、介面與安裝到操作功能的影片；建議從播放清單第一集開始。",videos:[{title:"開啟 Claude Code 教學播放清單",url:"https://www.youtube.com/@Herbert-AI-LAB/playlists",note:"中文｜長系列"}]}
+ ]},
+ {id:"opencode",label:"OpenCode",title:"OpenCode 學習分頁",intro:"先看中文完整操作影片，再依主題整理頁補充 Skills、MCP 與多模型等進階內容。",courses:[
+  {title:"三師爸｜OpenCode 入門",creator:"三師爸",level:"入門實作",summary:"先用完整操作影片認識工具，再用 EP01 練習基本操作。",videos:[
+   {title:"OpenCode 從零開始：一部影片一次教完",url:"https://www.youtube.com/watch?v=hiHkWkvycwA",note:"中文｜完整單支教學"},
+   {title:"OpenCode 基本教學 EP01",url:"https://www.youtube.com/watch?v=lB7Pl8Dl_Rw",note:"中文｜系列影片"}
+  ]},
+  {title:"唯客學院｜OpenCode 影音教學整理",creator:"唯客學院",level:"分類影片資源",summary:"整理中文、英文入門與進階影片，可依課程需要選看；OpenCode 官方目前沒有完整 YouTube 課程。",videos:[{title:"開啟 OpenCode 影音教學整理",url:"https://www.vcdemy.com/opencode/videos/",note:"中文索引｜含影片連結"}]},
+  {title:"OpenCode 官方文件",creator:"OpenCode",level:"官方參考",summary:"影片版本可能更新較慢；遇到操作介面不同時，以官方文件為準。",videos:[{title:"OpenCode 官方文件",url:"https://opencode.ai/docs/",note:"官方文件"}]}
+ ]},
+ {id:"n8n",label:"n8n",title:"n8n 學習分頁",intro:"n8n 著重把不同服務與步驟串成自動化流程。先學觸發器、節點與資料，再練習 AI Agent 工作流。",courses:[
+  {title:"n8n 官方｜Beginner 與 Advanced 影片課",creator:"n8n",level:"官方完整課程",summary:"建議先完成 Beginner，再按需要進階。入門涵蓋工作流程、API、Webhook、節點、資料、錯誤處理與除錯。",videos:[{title:"查看官方兩階段影片課程與課程大綱",url:"https://n8n.nodejs.cn/video-courses/",note:"官方課程｜入門＋進階"}]},
+  {title:"Aemal Sayer｜n8n＋AI Agents 18 堂課",creator:"Aemal Sayer",level:"免費系列｜18 堂",summary:"從零開始練習 Gmail、Google 日曆、Google 試算表與 AI Agent 工作流；影片為英文，建議開啟 YouTube 字幕。",videos:[{title:"開啟 18 堂課播放清單",url:"https://www.youtube.com/playlist?list=PLWYu7XaUG3XOJwOOGiX89SQ_w67vw3dq7",note:"英文｜可搭配字幕"}]},
+  {title:"中文實作｜n8n 入門與 AI 工作流",creator:"Ernie Liu",level:"中文長篇教學",summary:"適合想看中文操作的學員；課程較長，可分段觀看，設定帳號或 API 時先確認服務的費用與權限。",videos:[{title:"n8n 中文入門與 AI 工作流教學",url:"https://www.youtube.com/watch?v=sYWCxgEF_yY",note:"中文｜長篇實作"}]}
+ ]}
+];
+let current=location.hash.replace("#","")||"lessons",data={agents:[],lessons:[]},shown=[];
+function parseCSV(text){const rows=[];let row=[],field="",quoted=false;text=text.replace(/^\uFEFF/,"");for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(quoted){if(c==='"'&&next==='"'){field+='"';i++}else if(c==='"')quoted=false;else field+=c}else if(c==='"'&&field==="")quoted=true;else if(c===","){row.push(field);field=""}else if(c==="\n"){row.push(field);rows.push(row);row=[];field=""}else if(c!=="\r")field+=c}if(field!==""||row.length){row.push(field);rows.push(row)}const headers=(rows.shift()||[]).map(x=>x.trim());return rows.filter(r=>r.some(x=>x.trim())).map(r=>{const item={};headers.forEach((h,i)=>item[h]=(r[i]||"").trim());return item})}
+function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function drawNav(){const nav=document.querySelector("#nav");let html='<button data-page="lessons" onclick="setTab(\\'lessons\\')">課程流程</button><button data-page="agents" onclick="setTab(\\'agents\\')">Agent 介紹</button>';pages.forEach(p=>html+='<button data-page="'+p.id+'" onclick="setTab(\\''+p.id+'\\')">'+esc(p.label)+'</button>');nav.innerHTML=html;nav.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===current))}
+async function loadData(){document.querySelector("#status").textContent="正在讀取教材資料……";try{const [a,l]=await Promise.all([fetch(urls.agents+"&refresh="+Date.now()).then(r=>{if(!r.ok)throw Error();return r.text()}),fetch(urls.lessons+"&refresh="+Date.now()).then(r=>{if(!r.ok)throw Error();return r.text()})]);data.agents=parseCSV(a);data.lessons=parseCSV(l);render()}catch(e){document.querySelector("#status").textContent="試算表資料暫時讀取失敗；Agent 影片課程分頁仍可使用。";render()}}
+function setTab(tab){current=tab;history.replaceState(null,"","#"+tab);drawNav();render()}
+function render(){drawNav();const q=document.querySelector("#search").value.trim().toLowerCase(),box=document.querySelector("#cards");if(pages.some(p=>p.id===current)){const page=pages.find(p=>p.id===current);document.querySelector("#pageTitle").textContent=page.title;document.querySelector("#pageIntro").textContent=page.intro;let courses=page.courses;if(current!=="foundation"){courses=[pages[0].courses[0]].concat(courses)}const html=courses.map(course=>{const vids=course.videos.filter(v=>(course.title+" "+course.creator+" "+course.summary+" "+v.title+" "+v.note).toLowerCase().includes(q));if(q&&!vids.length&&!course.summary.toLowerCase().includes(q))return "";return '<article class="course"><div class="course-head"><div><div class="badges"><span class="badge">'+esc(course.creator)+'</span><span class="badge gold">'+esc(course.level)+'</span></div><h2>'+esc(course.title)+'</h2></div></div><p>'+esc(course.summary)+'</p><div class="video-list">'+vids.map((v,i)=>'<div class="video"><div class="video-num">'+String(i+1).padStart(2,"0")+'</div><div><h3>'+esc(v.title)+'</h3><p>'+esc(v.note)+'</p></div><a href="'+esc(v.url)+'" target="_blank" rel="noopener">觀看 ↗</a></div>').join("")+'</div></article>'}).join("");box.innerHTML=html||'<div class="card">沒有找到符合的課程或影片。</div>';document.querySelector("#status").textContent=page.label+"｜依順序學習影片與課程";return}
+document.querySelector("#pageTitle").textContent="把 Agent 知識，變成實作能力";document.querySelector("#pageIntro").textContent="查看課程目標、老師示範流程、學員練習和可複製指令。選擇「課程流程」或「Agent 介紹」瀏覽試算表資料。";const titleKey=current==="agents"?"Agent名稱":"課程名稱",rows=(data[current]||[]).filter(r=>r["發布狀態"]==="發布");shown=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));document.querySelector("#status").textContent=(current==="agents"?"Agent 介紹":"課程流程")+"："+shown.length+" 筆已發布資料";if(!shown.length){box.innerHTML='<div class="card">目前沒有已發布的資料。確認試算表內容後，請在「發布狀態」欄填入「發布」，再按重新整理。</div>';return}box.innerHTML='<div class="grid">'+shown.map((r,i)=>{const isAgent=current==="agents",fields=isAgent?[["它能做什麼","它能做什麼"],["適合情境","適合情境"],["課堂示範流程","課堂示範流程"],["學員練習","學員練習"]]:[["學習目標","學習目標"],["課前準備","課前準備"],["老師示範流程","老師示範流程"],["學員練習","學員練習"],["完成檢核","完成檢核"]],details=fields.map(x=>r[x[1]]?'<h3>'+x[0]+'</h3><p>'+esc(r[x[1]])+'</p>':"").join(""),prompt=r["範例指令"]||"";let link="";try{const u=new URL(r["官方連結"]);if(["https:","http:"].includes(u.protocol))link='<p><a href="'+esc(u.href)+'" target="_blank" rel="noopener">查看官方連結</a></p>'}catch(e){}return '<article class="card"><div class="badges"><span class="badge">'+esc(r["分類"]||r["相關Agent"]||"共學教材")+'</span><span class="badge gold">'+esc(r["查核日期"]||"")+'</span></div><h2>'+esc(r[titleKey]||"未命名")+'</h2>'+details+(prompt?'<h3>範例指令</h3><div class="prompt">'+esc(prompt)+'</div><button onclick="copyPrompt('+i+')">複製指令</button>':"")+link+'</article>'}).join("")+'</div>'}
+function copyPrompt(i){const text=shown[i]?.["範例指令"]||"";navigator.clipboard.writeText(text).then(()=>alert("指令已複製")).catch(()=>alert("複製失敗，請手動選取指令"))}
+window.addEventListener("hashchange",()=>{const id=location.hash.replace("#","");if(id&&id!==current){current=id;render()}});
+if(!pages.some(p=>p.id===current)&&!["lessons","agents"].includes(current))current="lessons";
+drawNav();loadData();
 </script>
 </body>
 </html>
